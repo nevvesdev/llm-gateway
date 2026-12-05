@@ -6,18 +6,24 @@ import com.google.genai.errors.ApiException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Component;
 
-@Component
 public class GeminiProvider implements LlmProvider {
 
     private static final Logger log = LoggerFactory.getLogger(GeminiProvider.class);
 
     private final ChatClient chatClient;
+    private final String model;
 
-    public GeminiProvider(ChatClient chatClient) {
+    public GeminiProvider(ChatClient chatClient, String model) {
         this.chatClient = chatClient;
+        this.model = model;
+    }
+
+    @Override
+    public String name() {
+        return model;
     }
 
     @Override
@@ -26,6 +32,7 @@ public class GeminiProvider implements LlmProvider {
         try {
             content = chatClient.prompt()
                     .user(prompt)
+                    .options(GoogleGenAiChatOptions.builder().model(model))
                     .call()
                     .content();
         } catch (RuntimeException ex) {
@@ -40,11 +47,11 @@ public class GeminiProvider implements LlmProvider {
     private LlmProviderException translate(RuntimeException ex) {
         ApiException apiException = findApiException(ex);
         if (apiException == null) {
-            log.error("Falha inesperada ao chamar o provedor gemini", ex);
+            log.error("Falha inesperada ao chamar o provedor gemini com o modelo {}", model, ex);
             return new LlmProviderException("Falha inesperada ao chamar o provedor gemini", ex);
         }
-        log.warn("Provedor gemini respondeu com erro: code={} status={}",
-                apiException.code(), apiException.status());
+        log.warn("Provedor gemini respondeu com erro: model={} code={} status={}",
+                model, apiException.code(), apiException.status());
         String message = "Provedor gemini respondeu com erro " + apiException.code();
         if (apiException.code() == HttpStatus.TOO_MANY_REQUESTS.value()) {
             return new LlmRateLimitException(message, ex);

@@ -8,9 +8,9 @@ import org.springframework.stereotype.Component;
 @Primary
 public class CachedLlmProvider implements LlmProvider {
 
-    private final GeminiProvider delegate;
+    private final FallbackLlmProvider delegate;
 
-    public CachedLlmProvider(GeminiProvider delegate) {
+    public CachedLlmProvider(FallbackLlmProvider delegate) {
         this.delegate = delegate;
     }
 

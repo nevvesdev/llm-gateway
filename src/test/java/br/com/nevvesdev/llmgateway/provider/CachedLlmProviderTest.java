@@ -25,7 +25,7 @@ class CachedLlmProviderTest {
     private CacheManager cacheManager;
 
     @MockitoBean
-    private GeminiProvider geminiProvider;
+    private FallbackLlmProvider fallbackProvider;
 
     @BeforeEach
     void limparCache() {
@@ -36,29 +36,29 @@ class CachedLlmProviderTest {
 
     @Test
     void deveReaproveitarRespostaParaPromptsIguais() {
-        when(geminiProvider.generate("Olá")).thenReturn("Oi!");
+        when(fallbackProvider.generate("Olá")).thenReturn("Oi!");
 
         assertThat(llmProvider.generate("Olá")).isEqualTo("Oi!");
         assertThat(llmProvider.generate("  Olá  ")).isEqualTo("Oi!");
 
-        verify(geminiProvider, times(1)).generate("Olá");
+        verify(fallbackProvider, times(1)).generate("Olá");
     }
 
     @Test
     void deveConsultarOProvedorParaPromptsDiferentes() {
-        when(geminiProvider.generate("A")).thenReturn("resposta A");
-        when(geminiProvider.generate("B")).thenReturn("resposta B");
+        when(fallbackProvider.generate("A")).thenReturn("resposta A");
+        when(fallbackProvider.generate("B")).thenReturn("resposta B");
 
         assertThat(llmProvider.generate("A")).isEqualTo("resposta A");
         assertThat(llmProvider.generate("B")).isEqualTo("resposta B");
 
-        verify(geminiProvider, times(1)).generate("A");
-        verify(geminiProvider, times(1)).generate("B");
+        verify(fallbackProvider, times(1)).generate("A");
+        verify(fallbackProvider, times(1)).generate("B");
     }
 
     @Test
     void naoDeveGuardarFalhasNoCache() {
-        when(geminiProvider.generate("Olá"))
+        when(fallbackProvider.generate("Olá"))
                 .thenThrow(new LlmProviderException("falha"))
                 .thenReturn("Oi!");
 
@@ -66,6 +66,6 @@ class CachedLlmProviderTest {
                 .isInstanceOf(LlmProviderException.class);
         assertThat(llmProvider.generate("Olá")).isEqualTo("Oi!");
 
-        verify(geminiProvider, times(2)).generate("Olá");
+        verify(fallbackProvider, times(2)).generate("Olá");
     }
 }
