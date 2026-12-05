@@ -8,7 +8,7 @@ spring:
       genai:
         api-key: ${GEMINI_API_KEY}
         chat:
-          model: gemini-3.5-flash-lite
+          model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
 
 management:
   endpoints:
