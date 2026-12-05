@@ -18,6 +18,24 @@ export GEMINI_API_KEY=sua_chave
 ./mvnw spring-boot:run
 ```
 
+Variáveis de ambiente:
+
+| Variável | Obrigatória | Padrão | Descrição |
+|---|---|---|---|
+| `GEMINI_API_KEY` | sim | - | Chave da API do Gemini |
+| `GEMINI_MODEL` | não | `gemini-3.5-flash-lite` | Modelo usado nas chamadas |
+
+## Respostas de erro
+
+Todos os erros seguem o padrão RFC 9457 (`application/problem+json`). Detalhes internos do provedor ficam só nos logs.
+
+| Situação | Status |
+|---|---|
+| Mensagem vazia ou inválida | 400 |
+| Limite de uso do provedor excedido | 429 |
+| Falha do provedor de LLM | 502 |
+| Erro inesperado | 500 |
+
 ## Testar
 
 ```bash
@@ -38,10 +56,18 @@ Resposta esperada:
 ./mvnw clean verify
 ```
 
+## Arquitetura
+
+```
+api (controller, dto, tratamento de erros)
+  -> service (regras do gateway)
+    -> provider (interface LlmProvider, implementação Gemini)
+```
+
 ## Roadmap
 
 - [x] Fase 0: scaffold e endpoint de chat
-- [ ] Fase 1: arquitetura em camadas e tratamento de erros
+- [x] Fase 1: tratamento de erros, provedor isolado e modelo configurável
 - [ ] Fase 2: cache e limite de taxa
 - [ ] Fase 3: métricas e observabilidade
 - [ ] Fase 4: fallback entre modelos
