@@ -44,6 +44,7 @@ class ChatControllerTest {
 
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())
+                .andExpect(header().exists("X-Request-Id"))
                 .andExpect(jsonPath("$.answer").value("Oi!"));
     }
 
@@ -86,7 +87,8 @@ class ChatControllerTest {
 
         mockMvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isBadGateway())
-                .andExpect(jsonPath("$.title").value("Falha no provedor de LLM"));
+                .andExpect(jsonPath("$.title").value("Falha no provedor de LLM"))
+                .andExpect(jsonPath("$.requestId").isNotEmpty());
     }
 
     @Test
