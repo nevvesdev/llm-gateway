@@ -93,12 +93,36 @@ Cada requisição recebe um `X-Request-Id` (o cliente pode enviar o seu). O valo
 
 Segurança: em produção, os endpoints do Actuator devem ficar em uma porta de gerenciamento separada, fora do acesso público.
 
+## Dashboard de observabilidade
+
+Stack local com Prometheus e Grafana, com o dashboard do gateway provisionado automaticamente.
+
+```bash
+docker-compose -f observability/docker-compose.yml up -d
+```
+
+| Serviço | URL | Acesso |
+|---|---|---|
+| Grafana | http://localhost:3000 | admin / admin (padrão local, altere com `GRAFANA_ADMIN_PASSWORD`) |
+| Prometheus | http://localhost:9090 | sem autenticação |
+
+O dashboard **LLM Gateway** fica na pasta de mesmo nome. Para gerar tráfego de exemplo, com o app rodando:
+
+```bash
+./scripts/load.sh
+```
+
+Para parar a stack: `docker-compose -f observability/docker-compose.yml down`.
+
+![Dashboard do gateway](docs/img/grafana-dashboard.png)
+
 ## Roadmap
 
 - [x] Fase 0: scaffold e endpoint de chat
 - [x] Fase 1: tratamento de erros, provedor isolado e modelo configurável
 - [x] Fase 2: cache de respostas e limite de requisições
 - [x] Fase 3: métricas e correlação de logs
+- [x] Fase 3B: stack Prometheus e Grafana com dashboard provisionado
 - [ ] Fase 4: fallback entre modelos
 - [ ] Fase 5: testes de integração e CI
 
