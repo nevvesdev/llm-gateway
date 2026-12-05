@@ -77,14 +77,31 @@ Cada cliente (IP) tem um limite de requisições por janela, aplicado em `/api/*
 | `gateway.rate-limit.capacity` | `10` | Requisições permitidas por janela |
 | `gateway.rate-limit.period` | `1m` | Tamanho da janela |
 
+## Observabilidade
+
+O Actuator expõe as métricas em `/actuator/prometheus` (formato Prometheus) e `/actuator/metrics`.
+
+| Métrica | Origem | O que mostra |
+|---|---|---|
+| `llm_gateway_requests_seconds_*` | gateway | Contagem e latência das requisições, com a tag `outcome` (`success`, `provider_rate_limited`, `provider_error`, `error`) |
+| `llm_gateway_client_rate_limited_total` | gateway | Requisições recusadas pelo limite por cliente |
+| `cache_gets_total` | Spring Cache | Acertos (`hit`) e erros (`miss`) do cache de respostas |
+| `gen_ai_client_operation_seconds_*` | Spring AI | Tempo gasto nas chamadas ao modelo |
+| `gen_ai_client_token_usage_total` | Spring AI | Tokens de entrada e saída (quando o provedor informa) |
+
+Cada requisição recebe um `X-Request-Id` (o cliente pode enviar o seu). O valor aparece no cabeçalho da resposta, nos logs e no campo `requestId` das respostas de erro.
+
+Segurança: em produção, os endpoints do Actuator devem ficar em uma porta de gerenciamento separada, fora do acesso público.
+
 ## Roadmap
 
 - [x] Fase 0: scaffold e endpoint de chat
 - [x] Fase 1: tratamento de erros, provedor isolado e modelo configurável
 - [x] Fase 2: cache de respostas e limite de requisições
-- [ ] Fase 3: métricas e observabilidade
+- [x] Fase 3: métricas e correlação de logs
 - [ ] Fase 4: fallback entre modelos
 - [ ] Fase 5: testes de integração e CI
+
 ## Desenvolvido por
 
 João Victor · [GitHub](https://github.com/nevvesdev) · [LinkedIn](https://www.linkedin.com/in/nevvesdev/)
