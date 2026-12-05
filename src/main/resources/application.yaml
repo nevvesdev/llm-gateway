@@ -16,6 +16,9 @@ spring:
       spec: maximumSize=500,expireAfterWrite=10m,recordStats
 
 gateway:
+  models:
+    primary: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    fallback: ${GEMINI_FALLBACK_MODEL:gemini-3.5-flash}
   rate-limit:
     capacity: 10
     period: 1m
