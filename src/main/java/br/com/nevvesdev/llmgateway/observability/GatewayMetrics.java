@@ -15,11 +15,16 @@ public class GatewayMetrics {
 
     private static final String REQUESTS = "llm.gateway.requests";
     private static final String CLIENT_RATE_LIMITED = "llm.gateway.client.rate.limited";
+    private static final String FALLBACK = "llm.gateway.fallback";
 
     private final MeterRegistry registry;
+    private final Counter clientRateLimited;
 
     public GatewayMetrics(MeterRegistry registry) {
         this.registry = registry;
+        this.clientRateLimited = Counter.builder(CLIENT_RATE_LIMITED)
+                .description("Requisições recusadas pelo limite por cliente")
+                .register(registry);
     }
 
     public Timer.Sample startRequest() {
@@ -35,9 +40,22 @@ public class GatewayMetrics {
     }
 
     public void clientRateLimited() {
-        Counter.builder(CLIENT_RATE_LIMITED)
-                .description("Requisições recusadas pelo limite por cliente")
-                .register(registry)
-                .increment();
+        clientRateLimited.increment();
+    }
+
+    public void prepareFallback(String from, String to) {
+        fallbackCounter(from, to);
+    }
+
+    public void fallbackTriggered(String from, String to) {
+        fallbackCounter(from, to).increment();
+    }
+
+    private Counter fallbackCounter(String from, String to) {
+        return Counter.builder(FALLBACK)
+                .description("Acionamentos do fallback entre modelos")
+                .tag("from", from)
+                .tag("to", to)
+                .register(registry);
     }
 }
