@@ -2,10 +2,13 @@ package br.com.nevvesdev.llmgateway.api;
 
 import br.com.nevvesdev.llmgateway.exception.LlmProviderException;
 import br.com.nevvesdev.llmgateway.exception.LlmRateLimitException;
+import br.com.nevvesdev.llmgateway.exception.RateLimitExceededException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -14,6 +17,18 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ProblemDetail> handleClientRateLimit(RateLimitExceededException ex) {
+        long seconds = ex.retryAfterSeconds();
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.TOO_MANY_REQUESTS,
+                "Você excedeu o limite de requisições. Tente novamente em " + seconds + " segundos.");
+        problem.setTitle("Limite de requisições excedido");
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
+                .body(problem);
+    }
 
     @ExceptionHandler(LlmRateLimitException.class)
     public ProblemDetail handleRateLimit(LlmRateLimitException ex) {
