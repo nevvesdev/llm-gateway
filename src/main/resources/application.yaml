@@ -9,6 +9,16 @@ spring:
         api-key: ${GEMINI_API_KEY}
         chat:
           model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+  cache:
+    type: caffeine
+    cache-names: llm-responses
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=10m,recordStats
+
+gateway:
+  rate-limit:
+    capacity: 10
+    period: 1m
 
 management:
   endpoints:
