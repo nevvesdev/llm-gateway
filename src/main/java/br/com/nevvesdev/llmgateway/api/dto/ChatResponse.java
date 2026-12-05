@@ -1,4 +1,4 @@
-package api.dto;
+package br.com.nevvesdev.llmgateway.api.dto;
 
-public class ChatResponse {
+public record ChatResponse(String answer) {
 }
