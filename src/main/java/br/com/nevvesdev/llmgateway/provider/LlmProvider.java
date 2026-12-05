@@ -1,4 +1,6 @@
 package br.com.nevvesdev.llmgateway.provider;
 
-public class LlmProvider {
+public interface LlmProvider {
+
+    String generate(String prompt);
 }
