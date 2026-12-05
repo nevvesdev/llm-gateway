@@ -24,6 +24,7 @@ Variáveis de ambiente:
 |---|---|---|---|
 | `GEMINI_API_KEY` | sim | - | Chave da API do Gemini |
 | `GEMINI_MODEL` | não | `gemini-3.5-flash-lite` | Modelo usado nas chamadas |
+| `GEMINI_FALLBACK_MODEL` | não | `gemini-3.5-flash` | Modelo de reserva, usado quando o modelo principal falha ou excede a cota |
 
 ## Respostas de erro
 
@@ -93,6 +94,20 @@ Cada requisição recebe um `X-Request-Id` (o cliente pode enviar o seu). O valo
 
 Segurança: em produção, os endpoints do Actuator devem ficar em uma porta de gerenciamento separada, fora do acesso público.
 
+## Fallback entre modelos
+
+Quando o modelo principal falha (erro do provedor, modelo indisponível ou cota esgotada), o gateway tenta o modelo de reserva antes de responder erro ao cliente.
+
+```
+ChatService → CachedLlmProvider → FallbackLlmProvider → GeminiProvider (principal)
+                                                      → GeminiProvider (reserva)
+```
+
+- O cache fica por fora: respostas em cache não gastam chamada em nenhum modelo.
+- Se os dois modelos falham, o cliente recebe o erro do último, no mesmo formato RFC 9457.
+- Cada acionamento incrementa a métrica `llm.gateway.fallback` (tags `from` e `to`), exibida no dashboard.
+- Modelos configuráveis por `GEMINI_MODEL` (principal) e `GEMINI_FALLBACK_MODEL` (reserva).
+
 ## Dashboard de observabilidade
 
 Stack local com Prometheus e Grafana, com o dashboard do gateway provisionado automaticamente.
@@ -123,7 +138,7 @@ Para parar a stack: `docker-compose -f observability/docker-compose.yml down`.
 - [x] Fase 2: cache de respostas e limite de requisições
 - [x] Fase 3: métricas e correlação de logs
 - [x] Fase 3B: stack Prometheus e Grafana com dashboard provisionado
-- [ ] Fase 4: fallback entre modelos
+- [x] Fase 4: fallback entre modelos
 - [ ] Fase 5: testes de integração e CI
 
 ## Desenvolvido por
