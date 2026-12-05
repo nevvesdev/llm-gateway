@@ -24,4 +24,12 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        "[gen_ai.client.operation]": true
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
