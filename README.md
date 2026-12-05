@@ -64,15 +64,27 @@ api (controller, dto, tratamento de erros)
     -> provider (interface LlmProvider, implementação Gemini)
 ```
 
+## Cache de respostas
+
+Prompts idênticos (ignorando espaços nas pontas) são respondidos por um cache em memória (Caffeine), sem nova chamada ao provedor. Configuração em `spring.cache.caffeine.spec` (padrão: 500 entradas, 10 minutos). Falhas do provedor não são armazenadas.
+
+## Limite de requisições
+
+Cada cliente (IP) tem um limite de requisições por janela, aplicado em `/api/**` com o algoritmo token bucket (Bucket4j). Ao exceder, a API responde `429` com o cabeçalho `Retry-After`.
+
+| Propriedade | Padrão | Descrição |
+|---|---|---|
+| `gateway.rate-limit.capacity` | `10` | Requisições permitidas por janela |
+| `gateway.rate-limit.period` | `1m` | Tamanho da janela |
+
 ## Roadmap
 
 - [x] Fase 0: scaffold e endpoint de chat
 - [x] Fase 1: tratamento de erros, provedor isolado e modelo configurável
-- [ ] Fase 2: cache e limite de taxa
+- [x] Fase 2: cache de respostas e limite de requisições
 - [ ] Fase 3: métricas e observabilidade
 - [ ] Fase 4: fallback entre modelos
 - [ ] Fase 5: testes de integração e CI
-
 ## Desenvolvido por
 
 João Victor · [GitHub](https://github.com/nevvesdev) · [LinkedIn](https://www.linkedin.com/in/nevvesdev/)
