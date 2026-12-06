@@ -1,8 +1,7 @@
 # LLM Gateway
 [![CI](https://github.com/nevvesdev/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/nevvesdev/llm-gateway/actions/workflows/ci.yml)
 
-Gateway de LLM em Java com Spring Boot e Spring AI. Centraliza o acesso a modelos de linguagem com foco em observabilidade, cache, controle de limite e fallback.
-
+Gateway que fica entre uma aplicação e o Gemini: entrega respostas com cache, limita o uso por cliente, troca de modelo quando um falha e expõe tudo em métricas e em um dashboard do Grafana.
 ## Stack
 
 - Java 21
@@ -136,6 +135,18 @@ O dashboard **LLM Gateway** fica na pasta de mesmo nome. Para gerar tráfego de 
 Para parar a stack: `docker-compose -f observability/docker-compose.yml down`.
 
 ![Dashboard do gateway](docs/img/grafana-dashboard.png)
+
+## Decisões de arquitetura
+
+| Decisão | Motivo |
+|---|---|
+| Decorator para cache e fallback sobre a interface `LlmProvider` | Cada responsabilidade em uma classe, composta em cadeia; trocar o provedor não toca o cache nem o fallback |
+| Cache por fora do fallback | Resposta em cache não gasta chamada em nenhum modelo nem aciona fallback |
+| Token bucket por IP (Bucket4j) | Protege a cota do provedor e dá a cada cliente uma fatia justa, com `Retry-After` no 429 |
+| `ProblemDetail` (RFC 9457) com `requestId` | Erros padronizados e rastreáveis do cliente até o log |
+| Métricas por resultado (`success`, `provider_rate_limited`, `provider_error`) | Distingue falha do provedor de recusa do próprio gateway |
+| Contadores registrados na inicialização | Painéis mostram zero, e não "sem dados", antes do primeiro evento |
+| Gemini simulado nos testes de integração | O resto da pilha roda de verdade, sem rede nem cota |
 
 ## Roadmap
 
