@@ -1,4 +1,5 @@
 # LLM Gateway
+[![CI](https://github.com/nevvesdev/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/nevvesdev/llm-gateway/actions/workflows/ci.yml)
 
 Gateway de LLM em Java com Spring Boot e Spring AI. Centraliza o acesso a modelos de linguagem com foco em observabilidade, cache, controle de limite e fallback.
 
@@ -49,12 +50,6 @@ Resposta esperada:
 
 ```json
 {"answer":"..."}
-```
-
-## Testes automatizados
-
-```bash
-./mvnw clean verify
 ```
 
 ## Arquitetura
@@ -108,6 +103,17 @@ ChatService → CachedLlmProvider → FallbackLlmProvider → GeminiProvider (pr
 - Cada acionamento incrementa a métrica `llm.gateway.fallback` (tags `from` e `to`), exibida no dashboard.
 - Modelos configuráveis por `GEMINI_MODEL` (principal) e `GEMINI_FALLBACK_MODEL` (reserva).
 
+## Testes
+
+```bash
+./mvnw verify
+```
+
+- **Unitários:** provedor Gemini (tradução de erros e modelo por chamada), fallback, cache, limite por cliente, métricas, filtro de request id e serviço.
+- **Integração:** o contexto Spring completo sobe e recebe requisições HTTP reais via MockMvc. Só o Gemini é simulado, então o filtro de request id, o limite por cliente, o cache, o fallback, a tradução de erros e as respostas RFC 9457 rodam de verdade.
+
+O pipeline do GitHub Actions executa `./mvnw verify` a cada push e pull request.
+
 ## Dashboard de observabilidade
 
 Stack local com Prometheus e Grafana, com o dashboard do gateway provisionado automaticamente.
@@ -139,7 +145,7 @@ Para parar a stack: `docker-compose -f observability/docker-compose.yml down`.
 - [x] Fase 3: métricas e correlação de logs
 - [x] Fase 3B: stack Prometheus e Grafana com dashboard provisionado
 - [x] Fase 4: fallback entre modelos
-- [ ] Fase 5: testes de integração e CI
+- [x] Fase 5: testes de integração e CI
 
 ## Desenvolvido por
 
